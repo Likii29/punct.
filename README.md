@@ -1,58 +1,148 @@
-# Punct.
+# Punct. | AI-Powered Team Communication and Accountability Platform
 
-Every conversation. Every commitment. Accounted for.
+**Every conversation. Every commitment. Accounted for.**
 
-Team messaging, video meetings and a Promise Ledger that keeps track of who said they'd do what, by when.
+Teams agree to things all day in chats and meetings, then forget half of them. Punct. brings messaging, video meetings and a **Promise Ledger** together in one place, so it's always clear who said they'd do what, and by when.
 
-## Run it
+![The Punct. dashboard, showing overdue work, suggestions and upcoming meetings](docs/screenshots/punct-dashboard.png)
 
-Requirements: Node 20.9+, [uv](https://docs.astral.sh/uv/), `psql`, and either Docker or a local Postgres 15+.
-On a Mac: `brew install node uv libpq livekit && brew link --force libpq`, plus Docker Desktop.
+## How it works
 
-```bash
-dev/setup.sh    # dependencies, env files, database, demo company
-dev/start.sh    # http://localhost:3000
+1. Someone writes "I'll send the client the updated quotation tomorrow."
+2. AI spots the promise and suggests a commitment, with the person and the deadline filled in.
+3. That person confirms it, corrects it or dismisses it.
+4. Punct. sends reminders, flags it when it's overdue, and escalates it if nothing happens.
+
+The AI only suggests. A person decides what gets saved, and approves every email or message before it leaves the company. You can also add commitments by hand, with no AI at all.
+
+![A promise in a chat, turned into a suggested commitment](docs/screenshots/punct-messages.png)
+
+## Features
+
+- **Promise Ledger:** confirm, reschedule, dispute or complete commitments, with evidence, reminders and a full history
+- **Live messaging:** direct chats, groups and channels, with files, voice messages, reactions, typing and read receipts
+- **Meetings:** video rooms, screen sharing, chat, shared notes and guest links
+- **AI assistant:** answers questions using only what you're allowed to see, and prepares actions for your approval
+- **Meeting intelligence:** transcripts, summaries, decisions and action items, only after people agree to be transcribed
+- **Calendar:** appointments, times when everyone is free, and links for guests to accept
+- **Analytics:** completion rates, late work and repeated delays
+- **Company workspaces:** invitations, departments, four roles, configurable permissions and an audit log
+- **Integrations:** Gmail, Google Calendar, Zoom and WhatsApp Business
+- **Chrome extension:** capture a commitment from any web page
+
+![The Promise Ledger, listing commitments by status](docs/screenshots/punct-ledger.png)
+
+## Built with
+
+| Part | Technology |
+| --- | --- |
+| Web app | Next.js, React, TypeScript, Tailwind CSS |
+| API and background worker | Python, FastAPI, WebSockets |
+| Database | PostgreSQL with Row Level Security, designed for Supabase |
+| Sign-in | Supabase Auth, with a local stand-in for development |
+| Video | LiveKit |
+| AI | OpenAI API, LangGraph |
+| Extension | Chrome Manifest V3, React |
+
+```mermaid
+flowchart LR
+  Browser[Web app] --> API[FastAPI]
+  Extension[Chrome extension] --> API
+  Browser <--> LiveKit[LiveKit video]
+  API <--> DB[(PostgreSQL)]
+  DB <--> Worker[Background worker]
+  Worker --> AI[OpenAI]
+  API --> AI
+  Worker <--> Apps[Gmail, Calendar, Zoom]
 ```
 
-Sign in as `asha@northbeam.example` with password `punct-demo` (owner). `dev@` (administrator), `mira@` (manager) and `jonas@` (employee) use the same password. Open a second browser profile as Mira to see messages arrive live.
+Companies are kept apart in the database itself, not only in the app. [Architecture](docs/ARCHITECTURE.md) explains how, and why.
 
-If you ran an earlier version, copy the new settings from `apps/api/.env.example` into your `.env`, then run `dev/db.sh`, which **wipes the local database**, and `cd apps/api && uv run python ../../dev/seed.py`.
+## Getting started on a Mac
 
-If you use your own Postgres instead of Docker, create the login first:
-`createuser -s punct && psql postgres -c "alter role punct password 'punct'"`.
+You need [Homebrew](https://brew.sh). Docker isn't required.
 
-## What works straight away, and what needs a key
-
-| | |
-| --- | --- |
-| Messaging, ledger, reminders, escalation, calendar, appointments, analytics, search | Works straight away |
-| Video | Works locally with `livekit-server` installed |
-| Commitment detection, summaries, transcription, assistant | Add `OPENAI_API_KEY` to `apps/api/.env` and restart |
-| Emails | Add the `SMTP_*` settings. Until then the app gives you links to share |
-| Gmail, Google Calendar, Zoom, WhatsApp | See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) |
-
-## Chrome extension
-
-`dev/setup.sh` builds it. In Chrome open `chrome://extensions`, turn on Developer mode, press Load unpacked and choose `apps/extension/dist`. Then press Connect in the extension.
-
-For a deployed site: `cd apps/extension && PUNCT_WEB_URL=https://… PUNCT_API_URL=https://… npm run build`.
-
-## Test it
+**1. Install the tools**
 
 ```bash
-cd apps/api && uv run pytest     # rules, privacy, AI handling and integrations, on real Postgres
-cd apps/web && npx playwright install chromium && npm run test:e2e   # needs dev/start.sh running and the demo company
+brew install node uv livekit postgresql@17
+brew services start postgresql@17
+export PATH="$(brew --prefix)/opt/postgresql@17/bin:$PATH"
 ```
 
-## What's here
+If another version of Postgres is already running, stop it first, for example with `brew services stop postgresql@14`. Punct. needs version 15 or newer.
 
-| Path | What it is |
+**2. Create the database login**
+
+```bash
+psql -h localhost postgres -c "create role punct login superuser password 'punct'"
+```
+
+This login is for local development only.
+
+**3. Set up and start**
+
+```bash
+git clone https://github.com/Likii29/punct.git
+cd punct
+dev/setup.sh
+dev/start.sh
+```
+
+**4. Open http://localhost:3000** and sign in with a demo account. The password for all of them is `punct-demo`.
+
+| Email | Role |
 | --- | --- |
-| `apps/web` | Next.js app. Colours and fonts are all in `app/globals.css` |
-| `apps/api` | FastAPI service (`app.main`) and background worker (`app.worker`). API reference at http://localhost:8000/docs |
-| `apps/extension` | Chrome extension |
-| `supabase/migrations` | Database schema, permissions and Row Level Security |
-| `dev` | Local-only tools, including a stand-in for Supabase Auth |
-| `docs` | [Architecture](docs/ARCHITECTURE.md), [integrations](docs/INTEGRATIONS.md), [deployment](docs/DEPLOYMENT.md), [status](docs/ROADMAP.md) |
+| `asha@northbeam.example` | Owner |
+| `dev@northbeam.example` | Administrator |
+| `mira@northbeam.example` | Manager |
+| `jonas@northbeam.example` | Employee |
 
-After changing an API endpoint, run `dev/api-types.sh` to regenerate the web app's types.
+To see messages arrive live, sign in as Mira in a private window.
+
+> Run `dev/setup.sh` only once. Running it again erases the local database and restores the demo data. After that, use `dev/start.sh` to start and `Ctrl+C` to stop.
+
+On other systems, install Node 20.9+, uv, `psql` and Postgres 15+. If Docker is installed, `dev/setup.sh` can run Postgres for you.
+
+## Optional services
+
+Messaging, the ledger, reminders, calendar, search and analytics need no keys. For the rest, add settings to `apps/api/.env` and restart. Never commit that file.
+
+| Feature | What it needs |
+| --- | --- |
+| Commitment detection, summaries, transcription, assistant | `OPENAI_API_KEY`, with API credit |
+| Video | `livekit-server` locally, or LiveKit Cloud |
+| Email | `SMTP_*` settings. Until then, the app gives you links to share |
+| Gmail, Calendar, Zoom, WhatsApp | [Integration setup](docs/INTEGRATIONS.md) |
+
+**Chrome extension:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `apps/extension/dist`. Then press **Connect** in the extension.
+
+## Tests
+
+```bash
+cd apps/api && uv run pytest
+cd apps/web && npx playwright install chromium && npm run test:e2e
+```
+
+The browser tests need the app running with the demo company.
+
+## Project status
+
+Punct. runs locally and is in active development. It hasn't been deployed. AI and the outside integrations have been tested against simulated services, so expect some work when connecting live accounts. [Status and known limits](docs/ROADMAP.md) has the details.
+
+## Project structure
+
+```
+apps/web              Next.js web app
+apps/api              FastAPI service and background worker
+apps/extension        Chrome extension
+supabase/migrations   Database schema and security policies
+dev                   Local development tools
+docs                  Architecture, integrations, deployment, status
+```
+
+After changing an API endpoint, run `dev/api-types.sh` to update the web app's types.
+
+## Author
+
+Built by [Likith](https://github.com/Likii29).
