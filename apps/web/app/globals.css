@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  /* The frame is the desk; the sheet is what you work on. */
+  --frame: #1c1b45;
+  --frame-foreground: #ecebff;
+  --frame-muted: #a9a7dd;
+  --frame-hover: #2a2960;
+  --background: #ffffff;
+  --foreground: #1a1939;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --muted: #f1f1f9;
+  --muted-foreground: #5f5e80;
+  --border: #e3e3f1;
+  --input: #c6c6de;
+  --primary: #4a4ce8;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e9e9ff;
+  --sun: #ffc53d;
+  --sun-soft: #fff1cc;
+  --sun-ink: #6b4700;
+  --success: #0f7a5a;
+  --success-soft: #d9f5ea;
+  --warning: #8a5a00;
+  --destructive: #c93a22;
+  --destructive-soft: #ffe5de;
+  --chart-1: #4a4ce8;
+  --chart-2: #e8593b;
+  --ring: #4a4ce8;
+}
+
+.dark {
+  color-scheme: dark;
+  --frame: #0e0e24;
+  --frame-foreground: #ecebff;
+  --frame-muted: #9a98cc;
+  --frame-hover: #1f1f42;
+  --background: #1d1e3c;
+  --foreground: #f0f0fc;
+  --card: #24254a;
+  --popover: #2a2b54;
+  --muted: #2b2c54;
+  --muted-foreground: #aeaed2;
+  --border: #35366190;
+  --input: #54558a;
+  --primary: #9b9dff;
+  --primary-foreground: #14142e;
+  --primary-soft: #33357a;
+  --sun: #ffc53d;
+  --sun-soft: #4a3b16;
+  --sun-ink: #ffdc8a;
+  --success: #6fdcb4;
+  --success-soft: #17473b;
+  --warning: #ffcf66;
+  --destructive: #ff8e78;
+  --destructive-soft: #55262a;
+  --chart-1: #7476f5;
+  --chart-2: #e0603f;
+  --ring: #9b9dff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-frame: var(--frame);
+  --color-frame-foreground: var(--frame-foreground);
+  --color-frame-muted: var(--frame-muted);
+  --color-frame-hover: var(--frame-hover);
+  --color-sun: var(--sun);
+  --color-sun-soft: var(--sun-soft);
+  --color-sun-ink: var(--sun-ink);
+  --color-success-soft: var(--success-soft);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@utility animate-pop {
+  animation: pop 0.14s ease-out;
+}
+
+@utility field-sizing-content {
+  field-sizing: content;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
